@@ -29,6 +29,7 @@ button{border:0;border-radius:14px;font:800 15px system-ui,sans-serif;color:#162
 #bVoltar{grid-column:2}
 #aviso2{position:absolute;top:-30px;left:0;right:0;text-align:center;font-weight:800;font-size:14px;text-shadow:0 1px 4px #000}
 @media (orientation:landscape){#cofreCaixa{top:0;height:auto;right:42%;border-top:0;border-right:3px solid #ffb800}}
+@media (orientation:landscape){#bRoda{top:6px!important}#roda{top:50%!important;transform:scale(.92)}}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b1626">
@@ -1229,6 +1230,10 @@ lona.scale.setScalar(.01);balada.add(eu);vestir(save.camisa,save.calca);
 loja();requestAnimationFrame(quadro);
 window.teste=()=>({x:eu.position.x,y:eu.position.y,z:eu.position.z,yaw,fase,vida,dirigindo:!!dirigindo,inimigos:inimigos.length,carro:carros[0]&&carros[0].g.position,ir(x,z){eu.position.set(x,chao(x,z),z);alt=eu.position.y},susto(){monstroVem=true;hora=0},alc(){eu.position.set(ALC.x,chao(ALC.x,ALC.z+1),ALC.z+1);alt=eu.position.y},mata(){ferirRei(9999)},rei:()=>rei&&rei.v,chefe(){const b=inimigos.find(e=>e.boss);if(b)ferir(b,999)},calls:()=>rd.info.render.calls});
 }
+/* tela deitada: no primeiro toque entra em tela cheia e trava deitado */
+addEventListener('click',()=>{const d=document.documentElement;if(!d.requestFullscreen||!screen.orientation||!screen.orientation.lock)return;
+  const travar=()=>screen.orientation.lock('landscape').catch(()=>{});
+  if(document.fullscreenElement)travar();else d.requestFullscreen({navigationUI:'hide'}).then(travar).catch(travar)},true);
 try{if(!window.THREE)throw 0;jogo()}catch(e){console.error(e);$('falha').style.display='grid'}
 </script>
 <script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')</script>
