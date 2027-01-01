@@ -1644,7 +1644,7 @@ const meuNome=()=>(save.nome||save.nomeBandeira||'Jogador').slice(0,12);
 function meuCodigo(){if(!save.codigo){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';save.codigo=Array.from({length:6},()=>a[Math.random()*a.length|0]).join('');guardar()}return save.codigo}
 const limpo=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
 const diz=t=>{$('sTime').textContent=t;if(!jogando)$('msg').textContent=t;else{recado=t;tRecado=3}};
-function carregarPeer(){return window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)})}
+function carregarPeer(){return window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)})}
 let ligando=null;
 function ligar(){
   if(rede.peer&&!rede.peer.destroyed){if(rede.peer.disconnected)rede.peer.reconnect();if(ligando)return ligando}
