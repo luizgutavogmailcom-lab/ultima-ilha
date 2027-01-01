@@ -124,7 +124,7 @@ const sorteio=Math.random;{let n=2027;Math.random=()=>{n=(n+0x6D2B79F5)|0;let t=
 
 const $=id=>document.getElementById(id);
 function jogo(){
-const R=380,FAB={x:-150,z:-125},V3=THREE.Vector3;
+const R=520,FAB={x:-150,z:-125},V3=THREE.Vector3;
 let save={armasSkins:[0],armaSkin:0,dia:0,pers:0,donos:[0,1],skins:[0],skin:0,moedas:150,camisas:[0],camisa:0,calcas:[0],calca:0};
 try{const s=JSON.parse(localStorage.getItem('ilha')||'{}');if(s.roupas){s.camisas=s.roupas;s.camisa=s.roupa}Object.assign(save,s)}catch(e){}
 if(!save.donos.includes(4))save.donos.push(4);
@@ -151,11 +151,11 @@ function peca(g,pai,m,w,h,d,x,y,z){const o=new THREE.Mesh(g,typeof m==='number'?
 const bloco=(...a)=>peca(gCubo,...a),cil=(...a)=>peca(gCil,...a),bola=(...a)=>peca(gBola,...a),cone=(...a)=>peca(gCone,...a);
 
 /* lugares com nome: cada um com casas e muito loot */
-const LUGARES=[{n:'Vila Azul',x:225,z:215,t:'vila'},{n:'Porto Velho',x:-255,z:200,t:'porto'},{n:'Deserto Dourado',x:275,z:-175,t:'deserto'},{n:'Pico Nevado',x:-225,z:-250,t:'neve'},{n:'Cidade Alta',x:55,z:315,t:'cidade'},{n:'Acampamento',x:-325,z:-15,t:'mata'},{n:'Ruínas Antigas',x:45,z:-318,t:'ruina'}];
-const VAGAS=[[-22,-16],[2,-22],[24,-12],[-20,14],[4,20],[26,16]];
+const LUGARES=[{n:'Vila Azul',x:305,z:290,t:'vila'},{n:'Porto Velho',x:-345,z:270,t:'porto'},{n:'Deserto Dourado',x:370,z:-235,t:'deserto'},{n:'Pico Nevado',x:-305,z:-340,t:'neve'},{n:'Cidade Alta',x:75,z:420,t:'cidade'},{n:'Acampamento',x:-435,z:-20,t:'mata'},{n:'Ruínas Antigas',x:60,z:-425,t:'ruina'}];
+const VAGAS=[[-22,-16],[2,-22],[24,-12],[-20,14],[4,20],[26,16],[-50,-34],[8,-52],[52,-30],[-52,26],[-8,52],[48,40]];
 /* relevo: morros e vales, plano nas casas */
 const casas=[[-45,-38],[38,-52],[58,26],[-58,38],[8,52],[-8,-70],[72,-25],[-75,-8],[120,55],[-120,70],[-105,-85],[40,130],[-45,125],[135,-30],[175,-60],[-185,40],[60,185],[-60,-190],[190,70],[-170,120],[110,-160],[200,-10],[-20,215]];
-const morros=[[30,2,26,11],[-28,8,22,8],[-18,-38,18,6],[45,62,24,9],[-50,-68,22,10],[18,-22,14,-2.5],[-20,62,18,-2.5],[110,100,34,15],[-135,-20,30,13],[0,-130,32,12],[-80,100,22,7],[140,30,18,-2.5],[-40,-110,20,-2.5],[250,70,55,20],[-270,90,48,16],[150,270,46,14],[-120,-300,55,22],[170,-270,50,18],[-160,270,40,-4],[300,60,30,-4],[-70,300,35,11],[230,-60,34,-4],[-300,-130,45,15],[120,-210,32,9],[-200,130,30,8],[320,130,40,12],[-90,-220,28,-4],[100,190,26,8]];
+const morros=[[30,2,26,11],[-28,8,22,8],[-18,-38,18,6],[45,62,24,9],[-50,-68,22,10],[18,-22,14,-2.5],[-20,62,18,-2.5],[110,100,34,15],[-135,-20,30,13],[0,-130,32,12],[-80,100,22,7],[140,30,18,-2.5],[-40,-110,20,-2.5],[250,70,55,20],[-270,90,48,16],[150,270,46,14],[-120,-300,55,22],[170,-270,50,18],[-160,270,40,-4],[300,60,30,-4],[-70,300,35,11],[230,-60,34,-4],[-300,-130,45,15],[120,-210,32,9],[-200,130,30,8],[320,130,40,12],[-90,-220,28,-4],[100,190,26,8],[420,90,60,24],[-420,190,55,20],[200,390,50,16],[-150,-430,65,26],[260,-380,55,20],[-200,390,50,-4],[430,-70,40,-4],[-110,440,45,12],[-400,-180,55,18],[400,190,40,-4],[-200,-330,30,-4],[180,300,34,10]];
 for(const L of LUGARES){VAGAS.forEach(([a,b],i)=>casas.push([L.x+a,L.z+b]));if(L.t==='neve')morros.push([L.x-55,L.z+30,42,24],[L.x+40,L.z-45,38,20]);}
 const noLugar=(x,z,t,r)=>LUGARES.some(L=>L.t===t&&Math.hypot(x-L.x,z-L.z)<r);
 const suave=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
@@ -165,21 +165,21 @@ function chao(x,z){
   y*=suave((Math.hypot(x-FAB.x,z-FAB.z)-43)/14);
   return y*suave((R-Math.hypot(x,z))/15);
 }
-const gt=new THREE.PlaneGeometry(R*2+20,R*2+20,300,300);gt.rotateX(-Math.PI/2);
+const gt=new THREE.PlaneGeometry(R*2+20,R*2+20,340,340);gt.rotateX(-Math.PI/2);
 const vp=gt.attributes.position,cores=[],cor=new THREE.Color();
 for(let i=0;i<vp.count;i++){
   const x=vp.getX(i),z=vp.getZ(i),d=Math.hypot(x,z),y=chao(x,z);
   vp.setY(i,d>R+6?-2:y);
   cor.set(d>R-4?0xdcc48a:y<-.5?0x3d6b38:0x4f8f3c);if(d<=R-4){if(y>5)cor.lerp(new THREE.Color(0x8b8468),Math.min(1,(y-5)/6));cor.offsetHSL(0,0,Math.sin(x*.23)*Math.cos(z*.19)*.035+(Math.random()-.5)*.045)}
-  if(d<=R-4){if(noLugar(x,z,'deserto',85))cor.set(0xd9b262);else if(noLugar(x,z,'neve',95)||y>14)cor.set(0xa9bfd8);else if(noLugar(x,z,'ruina',60))cor.set(0x7d8a52);else if(noLugar(x,z,'cidade',45))cor.set(0x8d9299);if(y<-1)cor.set(0xb89c68);cor.offsetHSL(0,0,(Math.random()-.5)*.03)}
+  if(d<=R-4){if(noLugar(x,z,'deserto',140))cor.set(0xd9b262);else if(noLugar(x,z,'neve',150)||y>14)cor.set(0xa9bfd8);else if(noLugar(x,z,'ruina',110))cor.set(0x7d8a52);else if(noLugar(x,z,'cidade',95))cor.set(0x8d9299);if(y<-1)cor.set(0xb89c68);cor.offsetHSL(0,0,(Math.random()-.5)*.03)}
   cores.push(cor.r,cor.g,cor.b);
 }
 gt.setAttribute('color',new THREE.Float32BufferAttribute(cores,3));gt.computeVertexNormals();
 cena.add(new THREE.Mesh(gt,new THREE.MeshLambertMaterial({vertexColors:true})));
-const mar=new THREE.Mesh(new THREE.CircleGeometry(800,64),mat(0x2587a8));mar.rotation.x=-Math.PI/2;mar.position.y=-1.2;cena.add(mar);
+const mar=new THREE.Mesh(new THREE.CircleGeometry(1500,64),mat(0x2587a8));mar.rotation.x=-Math.PI/2;mar.position.y=-1.2;cena.add(mar);
 
 /* estradas */
-const estradas=[[[-340,18],[340,18]],[[-6,-345],[-6,345]],[[200,18],[225,215]],[[-255,18],[-255,200]],[[240,18],[275,-175]],[[-6,-250],[-225,-250]],[[-6,315],[55,315]],[[-6,-318],[45,-318]],[[-6,-92],[-160,-92]],[[-70,-55],[75,-38]],[[75,-38],[92,-92]],[[-120,62],[120,45]]];
+const estradas=[[[-365,18],[460,18]],[[-6,-430],[-6,430]],[[250,18],[300,225]],[[-330,18],[-345,200]],[[310,18],[368,-165]],[[-6,-340],[-232,-340]],[[-6,420],[5,420]],[[-6,-425],[-12,-425]],[[-6,-92],[-160,-92]],[[-70,-55],[75,-38]],[[75,-38],[92,-92]],[[-120,62],[120,45]]];
 function fita(a,b,larg,c,alt,pai){
   const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),n=Math.ceil(l/2),px=-dz/l*larg/2,pz=dx/l*larg/2,v=[],ix=[];
   for(let i=0;i<=n;i++){const x=a[0]+dx*i/n,z=a[1]+dz*i/n;for(const s of[1,-1]){const X=x+px*s,Z=z+pz*s;v.push(X,chao(X,Z)+alt,Z)}if(i<n){const k=i*2;ix.push(k,k+2,k+1,k+1,k+2,k+3)}}
@@ -207,17 +207,17 @@ function casa([x,z],i){
 casas.forEach(casa);
 const livre=(x,z,r,semFeitas)=>!paredes.some(p=>!(semFeitas&&p.feita)&&Math.abs(x-p.x)<p.hx+r&&Math.abs(z-p.z)<p.hz+r);
 function ponto(min,max){let x,z,n=0;do{const a=Math.random()*7,d=min+Math.random()*(max-min);x=Math.cos(a)*d;z=Math.sin(a)*d}while(n++<60&&(!livre(x,z,3)||naEstrada(x,z)||Math.hypot(x-74,z+118)<24||Math.hypot(x-FAB.x,z-FAB.z)<45));return{x,z}}
-for(let i=0;i<1000;i++){
+for(let i=0;i<1700;i++){
   const p=ponto(12,R-8),y=chao(p.x,p.z)-.45,e=.8+Math.random()*.6;colide(p.x,p.z,.4,.4);
-  if(noLugar(p.x,p.z,'deserto',90)){cil(mundo,0x3f8f4a,.8*e,4*e,.8*e,p.x,y+2*e,p.z);for(const k of[-1,1]){cil(mundo,0x3f8f4a,.45*e,1.4*e,.45*e,p.x+k*.8*e,y+(2.6+k*.4)*e,p.z).rotation.z=1.57;cil(mundo,0x3f8f4a,.45*e,1.5*e,.45*e,p.x+k*1.35*e,y+(3.3+k*.4)*e,p.z)}continue}
+  if(noLugar(p.x,p.z,'deserto',145)){cil(mundo,0x3f8f4a,.8*e,4*e,.8*e,p.x,y+2*e,p.z);for(const k of[-1,1]){cil(mundo,0x3f8f4a,.45*e,1.4*e,.45*e,p.x+k*.8*e,y+(2.6+k*.4)*e,p.z).rotation.z=1.57;cil(mundo,0x3f8f4a,.45*e,1.5*e,.45*e,p.x+k*1.35*e,y+(3.3+k*.4)*e,p.z)}continue}
   cil(mundo,0x6b4527,.8*e,3.2*e,.8*e,p.x,y+1.5*e,p.z);
-  if(noLugar(p.x,p.z,'neve',100)){for(let k=0;k<3;k++){cone(mundo,0x2f5f46,(4-k)*e,2.2*e,(4-k)*e,p.x,y+(3+k*1.2)*e,p.z);cone(mundo,0xf2f7ff,(4-k)*e*.55,1*e,(4-k)*e*.55,p.x,y+(3.7+k*1.2)*e,p.z)}continue}
+  if(noLugar(p.x,p.z,'neve',155)){for(let k=0;k<3;k++){cone(mundo,0x2f5f46,(4-k)*e,2.2*e,(4-k)*e,p.x,y+(3+k*1.2)*e,p.z);cone(mundo,0xf2f7ff,(4-k)*e*.55,1*e,(4-k)*e*.55,p.x,y+(3.7+k*1.2)*e,p.z)}continue}
   if(i%2)for(let k=0;k<3;k++)cone(mundo,[0x1f6b35,0x27803f,0x319449][k],(4-k)*e,2.2*e,(4-k)*e,p.x,y+(3+k*1.2)*e,p.z);
   else{bola(mundo,0x2f8a3c,3.6*e,3*e,3.6*e,p.x,y+4*e,p.z);bola(mundo,0x3fa04a,2.4*e,2*e,2.4*e,p.x+.6,y+5.2*e,p.z+.4)}
 }
 const moitas=[];
-for(let i=0;i<420;i++){const p=ponto(6,R-10),y=chao(p.x,p.z)-.3;moitas.push(p);[[0,0,2.6],[-1,.3,1.9],[1,-.2,2],[.2,.9,1.7],[0,-.9,1.8]].forEach(([a,b,s],k)=>bola(mundo,k%2?0x2c7a35:0x3b9440,s,s*.85,s,p.x+a,y+s*.3,p.z+b))}
-for(let i=0;i<220;i++){const p=ponto(10,R-6),s=1+Math.random()*1.6;colide(p.x,p.z,s*.35,s*.35);bola(mundo,0x8d939b,s,s*.7,s*.9,p.x,chao(p.x,p.z)+s*.05,p.z)}
+for(let i=0;i<700;i++){const p=ponto(6,R-10),y=chao(p.x,p.z)-.3;moitas.push(p);[[0,0,2.6],[-1,.3,1.9],[1,-.2,2],[.2,.9,1.7],[0,-.9,1.8]].forEach(([a,b,s],k)=>bola(mundo,k%2?0x2c7a35:0x3b9440,s,s*.85,s,p.x+a,y+s*.3,p.z+b))}
+for(let i=0;i<360;i++){const p=ponto(10,R-6),s=1+Math.random()*1.6;colide(p.x,p.z,s*.35,s*.35);bola(mundo,0x8d939b,s,s*.7,s*.9,p.x,chao(p.x,p.z)+s*.05,p.z)}
 
 /* estátua gigante, única no mapa */
 const EST={x:74,z:-112},PEDRA=0x9aa0a6,PEDRA2=0x7d848c;
@@ -271,12 +271,12 @@ for(const x of[-15,15])for(const z of[16,19]){cil(g,z>17?0x2f7d5a:0xb33a2a,1.6,2
 /* enfeites dos lugares */
 LUGARES.forEach((L,n)=>{const g=new THREE.Group(),y=(x,z)=>chao(x,z),poe=(a,b)=>{g.position.set(0,0,0);return[L.x+a,L.z+b]};mundo.add(g);
   const torre=(a,b,h,cor)=>{const[x,z]=poe(a,b),yy=y(x,z);bloco(g,cor,6,h,6,x,yy+h/2,z);for(let k=3;k<h-1;k+=3.2)for(const q of[-1,1]){bloco(g,luz(0xffe9a8),4.6,1.4,.1,x,yy+k,z+q*3.02);bloco(g,luz(0xbfe6ff),.1,1.4,4.6,x+q*3.02,yy+k,z)}bloco(g,0x2b2f38,6.6,.5,6.6,x,yy+h,z);colide(x,z,3,3)};
-  if(L.t==='cidade'){torre(-36,-4,22,0x5b6b82);torre(38,4,28,0x8a5a5a);torre(2,38,18,0x5a7a6a);torre(-34,28,14,0x9a8a6a)}
-  else if(L.t==='porto'){for(let i=0;i<12;i++){const[x,z]=poe(-40+(i%4)*7,-40+(i%3)*5),c=[0xd22f2f,0x2f80ed,0x1fae5b,0xffc21a][i%4],h=i%5?0:2.8;bloco(g,c,6,2.7,3.4,x,y(x,z)+1.4+h,z);for(const q of[-2,0,2])bloco(g,0x2b2f38,.15,2.8,3.5,x+q,y(x,z)+1.4+h,z);if(!h)colide(x,z,3,1.7)}
+  if(L.t==='cidade'){torre(-36,-4,22,0x5b6b82);torre(38,4,28,0x8a5a5a);torre(2,38,18,0x5a7a6a);torre(-34,28,14,0x9a8a6a);torre(-28,-46,34,0x465a78);torre(34,-52,20,0x8a7a5a);torre(70,6,40,0x52606e);torre(-68,-6,26,0x7a4f4f);torre(24,66,30,0x4f6a62);torre(-40,60,16,0x8a8a92);torre(66,-58,24,0x6a5a7a);torre(-70,-60,30,0x5b6b82)}
+  else if(L.t==='porto'){for(let i=0;i<32;i++){const[x,z]=poe(i<12?-40+(i%4)*7:-78+(i%5)*8,i<12?-40+(i%3)*5:-14+Math.floor((i-12)/5)*9),c=[0xd22f2f,0x2f80ed,0x1fae5b,0xffc21a][i%4],h=i%5?0:2.8;bloco(g,c,6,2.7,3.4,x,y(x,z)+1.4+h,z);for(const q of[-2,0,2])bloco(g,0x2b2f38,.15,2.8,3.5,x+q,y(x,z)+1.4+h,z);if(!h)colide(x,z,3,1.7)}
     const[x,z]=poe(-40,30),yy=y(x,z);cil(g,0xffc21a,1,18,1,x,yy+9,z);bloco(g,0xffc21a,16,.8,.8,x+6,yy+18,z);cil(g,0x2b2f38,.1,8,.1,x+13,yy+14,z);colide(x,z,.6,.6)}
-  else if(L.t==='ruina'){for(let i=0;i<16;i++){const a=i/16*6.283,[x,z]=poe(Math.cos(a)*40,Math.sin(a)*36),h=3+(i*7)%9;cil(g,0xcabf9f,2,h,2,x,y(x,z)+h/2,z);bloco(g,0xa79c80,2.6,.5,2.6,x,y(x,z)+h,z);colide(x,z,1,1)}}
-  else if(L.t==='mata'){for(let i=0;i<7;i++){const a=i*.9,[x,z]=poe(Math.cos(a)*38-6,Math.sin(a)*34),yy=y(x,z);cone(g,[0xd9772a,0x3a6ea5,0x8a3a3a][i%3],6,3.6,6,x,yy+1.8,z);cil(g,0x3b2716,.3,2,.3,x+4,yy+.2,z).rotation.z=1.4;cone(g,luz(0xff8a1f),.8,1.3,.8,x+4,yy+.9,z);colide(x,z,1.6,1.6)}}
-  else if(L.t==='deserto'){for(const[a,b,k]of[[-42,-20,14],[42,22,11],[36,-38,9]]){const[x,z]=poe(a,b);const m=cone(g,0xc99a4e,k*1.6,k,k*1.6,x,y(x,z)+k/2-.3,z);m.geometry=new THREE.ConeGeometry(.5,1,4);m.rotation.y=.78;colide(x,z,k*.45,k*.45)}}
+  else if(L.t==='ruina'){for(let i=0;i<40;i++){const a=i/(i<16?16:24)*6.283,[x,z]=poe(Math.cos(a)*(i<16?40:74),Math.sin(a)*(i<16?36:68)),h=3+(i*7)%9;cil(g,0xcabf9f,2,h,2,x,y(x,z)+h/2,z);bloco(g,0xa79c80,2.6,.5,2.6,x,y(x,z)+h,z);colide(x,z,1,1)}}
+  else if(L.t==='mata'){for(let i=0;i<18;i++){const a=i*.9,[x,z]=poe(Math.cos(a)*(i<7?38:68)-6,Math.sin(a)*(i<7?34:68)),yy=y(x,z);cone(g,[0xd9772a,0x3a6ea5,0x8a3a3a][i%3],6,3.6,6,x,yy+1.8,z);cil(g,0x3b2716,.3,2,.3,x+4,yy+.2,z).rotation.z=1.4;cone(g,luz(0xff8a1f),.8,1.3,.8,x+4,yy+.9,z);colide(x,z,1.6,1.6)}}
+  else if(L.t==='deserto'){for(const[a,b,k]of[[-42,-20,14],[42,22,11],[36,-38,9],[-95,40,28],[85,-60,34],[20,100,18],[-60,-90,16]]){const[x,z]=poe(a,b);const m=cone(g,0xc99a4e,k*1.6,k,k*1.6,x,y(x,z)+k/2-.3,z);m.geometry=new THREE.ConeGeometry(.5,1,4);m.rotation.y=.78;colide(x,z,k*.45,k*.45)}}
   else if(L.t==='neve'){for(let i=0;i<5;i++){const[x,z]=poe(-36+i*3,30-(i%2)*6),yy=y(x,z);bola(g,0xffffff,2,2,2,x,yy+.8,z);bola(g,0xffffff,1.4,1.4,1.4,x,yy+2.2,z);bola(g,0xffffff,1,1,1,x,yy+3.2,z);cone(g,0xff8a1f,.2,.6,.2,x,yy+3.2,z+.7).rotation.x=1.57;cil(g,0x1b1b1b,.9,.5,.9,x,yy+3.9,z)}}
   else{const[x,z]=poe(0,0),yy=y(x,z);cil(g,0xbfc7d1,9,1,9,x,yy+.5,z);cil(g,luz(0x4fb8ff),8,.2,8,x,yy+1.05,z);cil(g,0xbfc7d1,1.4,4,1.4,x,yy+2.5,z);bola(g,luz(0x9fe4ff),2,2,2,x,yy+4.8,z);colide(x,z,4.5,4.5)}
   const c=document.createElement('canvas');c.width=512;c.height=96;const x2=c.getContext('2d');x2.font='900 56px system-ui';x2.textAlign='center';x2.lineWidth=10;x2.strokeStyle='#14161b';x2.strokeText(L.n,256,66);x2.fillStyle='#fff';x2.fillText(L.n,256,66);
@@ -286,7 +286,7 @@ fundir(faixas);
 fundir(mundo);
 {const m=new THREE.Matrix4(),q=new THREE.Quaternion(),pos=new V3(),esc=new V3();
 const planta=(geo,cor,n,sx,sy,alt)=>{const im=new THREE.InstancedMesh(geo,mat(cor),n);for(let i=0;i<n;i++){let x,z;do{x=(Math.random()-.5)*R*1.9;z=(Math.random()-.5)*R*1.9}while(Math.hypot(x,z)>R-8||naEstrada(x,z)||!livre(x,z,.2));const k=.6+Math.random()*.8;m.compose(pos.set(x,chao(x,z)+alt*k,z),q,esc.set(sx*k,sy*k,sx*k));im.setMatrixAt(i,m)}im.frustumCulled=false;cena.add(im)};
-planta(new THREE.ConeGeometry(.5,1,4),0x3f8a34,11000,.3,.55,.2);[0xffffff,0xffd23f,0xff5fa2].forEach(c=>planta(new THREE.SphereGeometry(.5,6,4),c,480,.22,.16,.3))}
+planta(new THREE.ConeGeometry(.5,1,4),0x3f8a34,18000,.3,.55,.2);[0xffffff,0xffd23f,0xff5fa2].forEach(c=>planta(new THREE.SphereGeometry(.5,6,4),c,800,.22,.16,.3))}
 {const c=document.createElement('canvas');c.width=2;c.height=128;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,128);
 g.addColorStop(0,'#2f6fbf');g.addColorStop(.38,'#79b8ee');g.addColorStop(.52,'#cfe8f7');g.addColorStop(1,'#cfe8f7');x.fillStyle=g;x.fillRect(0,0,2,128);
 cena.add(new THREE.Mesh(new THREE.SphereGeometry(700,24,16),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),side:THREE.BackSide,fog:false,depthWrite:false})))}
@@ -1047,7 +1047,7 @@ function comecar(){
   vida=100;raio=R+5;recarga=0;abates=0;yaw=0;pitch=.45;tempo=0;susto=0;tRecado=0;monstroVem=Math.random()<.25;hora=20+Math.random()*40;fase='aviao';alt=75;vy=0;postura=0;correndo=false;recarregando=0;
   tenho=[8];municao=armas.map(a=>a.pente);reserva=armas.map(a=>a.pente*4);usarArma(8);marcar();balanco=0;
   eu.position.set(0,75,R-20);eu.visible=false;eu.rotation.set(0,Math.PI,0);
-  for(let i=0;i<36;i++){
+  for(let i=0;i<44;i++){
     const p=ponto(30,R-14),m=boneco([0xe0312f,0x1fae5b,0x8e44ad,0x2f80ed,0xf4f4f4][i%5],0x333a44,0),a=i%3;
     variar(m,i);m.position.set(p.x,72,p.z);m.visible=false;segurar(m,armas[a]);andar(m,0,0);
     const pq=new THREE.Mesh(domo,new THREE.MeshPhongMaterial({color:[0xd22f2f,0x2f80ed,0x1fae5b,0xffc21a][i%4],side:THREE.DoubleSide}));pq.position.y=3.6;m.add(pq);m.userData.sombra.visible=false;
@@ -1058,9 +1058,9 @@ function comecar(){
   [[-10,30],[8,-30],[-90,18],[90,16],[-138,-91],[-6,90],[170,18],[-6,-190]].forEach(([x,z],i)=>{const c=moto([0xe0312f,0x2cffee,0xffc21a,0x8e44ad][i%4]);c.g.position.set(x+(Math.abs(x+10)<5||Math.abs(x-8)<3?0:2),chao(x,z),z);c.g.rotation.y=Math.abs(x+6)<1?0:Math.PI/2;carros.push(c)});
   casas.forEach(([x,z],i)=>item('arma',x,z,1+i%6));
   [0,1,2,3,4,5,6,9,10,11,12,13].forEach((i,k)=>{const p=ponto(6,26);item('arma',p.x,p.z,i);const q=ponto(30,R-14);item('arma',q.x,q.z,i);const w=ponto(30,R-14);item('arma',w.x,w.z,i)})
-  for(let i=0;i<80;i++){const p=ponto(8,R-14);item('municao',p.x,p.z)}
-  LUGARES.forEach((L,n)=>[[-10,-4,'arma',14],[12,2,'arma',15],[0,8,'arma',(n%6)+1],[-6,-10,'municao'],[14,-4,'municao'],[-14,6,'vida'],[8,10,'vida']].forEach(([a,b,t,i])=>item(t,L.x+a,L.z+b,i)));
-  for(let i=0;i<50;i++){const p=ponto(8,R-14);item('vida',p.x,p.z)}
+  for(let i=0;i<130;i++){const p=ponto(8,R-14);item('municao',p.x,p.z)}
+  LUGARES.forEach((L,n)=>[[-10,-4,'arma',14],[12,2,'arma',15],[0,8,'arma',(n%6)+1],[-6,-10,'municao'],[14,-4,'municao'],[-14,6,'vida'],[8,10,'vida'],[-40,-30,'arma',3],[40,-34,'arma',5],[-44,28,'arma',13],[38,40,'arma',11],[0,-40,'municao'],[34,8,'municao'],[-34,-8,'vida'],[-4,40,'vida']].forEach(([a,b,t,i])=>item(t,L.x+a,L.z+b,i)));
+  for(let i=0;i<85;i++){const p=ponto(8,R-14);item('vida',p.x,p.z)}
   jogando=true;$('lobby').style.display='none';$('hud').style.display='block';
 }
 function acabar(texto,premio){
@@ -1259,6 +1259,19 @@ function bater(a,fx,fz){
   if(!subsolo){inimigos.slice().forEach(e=>{if(pega(e.m.position,a.alc)){toca(e.m.position);ferir(e,a.dano)}});carros.forEach(c=>{if(!c.morto&&pega(c.g.position,a.alc+1.5)){toca(c.g.position);c.v-=15;if(c.v<=0)explodir(c)}});feitas.slice().forEach(w=>{if(pega(w.g.position,a.alc))baterParede(w,55)})}
   if(rei){const q={x:ARENA.x+reiM.position.x,y:0,z:ARENA.z+reiM.position.z};if(pega(q,a.alc+2)){toca(q);ferirRei(a.dano)}}
 }
+const PESADAS=['Sniper Falcão','Canhão Plasma','Lança-Foguete','Escopeta Trovão','Escopeta Dupla','Rifle do Guardião'];
+const ZONAS={cabeca:{m:2.5,n:'CABEÇA! ',c:'#ff3b3b',y:2.55},peito:{m:1,n:'',c:'#ffd35c',y:1.6},pe:{m:.4,n:'pé ',c:'#d7dde5',y:.45}};
+/* onde o pontinho da mira está em cima do inimigo: cabeça, peito (pulmão) ou perna/pé */
+function zonaDaMira(q){
+  const d=cam.getWorldDirection(new V3()),h=Math.hypot(d.x,d.z)||1e-6,t=((q.x-cam.position.x)*d.x+(q.z-cam.position.z)*d.z)/(h*h),y=cam.position.y+d.y*t-q.y;
+  return y>=2.1&&y<=3.6?ZONAS.cabeca:y>=-.7&&y<1.05?ZONAS.pe:ZONAS.peito;
+}
+function numeroDano(q,n,z){
+  const c=document.createElement('canvas');c.width=256;c.height=72;const x=c.getContext('2d');x.font='900 '+(z===ZONAS.cabeca?46:40)+'px system-ui';x.textAlign='center';x.lineWidth=9;x.strokeStyle='#000';x.strokeText(z.n+n,128,50);x.fillStyle=z.c;x.fillText(z.n+n,128,50);
+  const m=new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false,fog:false}),sp=new THREE.Sprite(m),k=Math.max(1,Math.hypot(q.x-cam.position.x,q.z-cam.position.z)/14);
+  sp.scale.set(2.6*k,.73*k,1);sp.position.set(q.x+(Math.random()-.5)*.6,q.y+z.y+.4,q.z);
+  efeito(sp,.9,(e,dt)=>{e.o.position.y+=dt*1.6*k;m.opacity=Math.min(1,e.t/.4);if(e.t<=dt){m.map.dispose();m.dispose()}});
+}
 function disparar(fx,fz){
   const a=armas[arma],p=eu.position;
   if(a.picareta){bater(a,fx,fz);return}
@@ -1270,15 +1283,18 @@ function disparar(fx,fz){
   if(!subsolo)inimigos.forEach(e=>mira(e.m.position,'i',e));
   if(rei)mira(new V3(ARENA.x+reiM.position.x,0,ARENA.z+reiM.position.z),'r',rei);
   if(!alvo&&!subsolo)carros.forEach(c=>{if(!c.morto&&c!==dirigindo)mira(c.g.position,'c',c)});
+  const zona=alvo&&tipo==='i'&&!alvo.bicho?zonaDaMira(alvo.m.position):null;
+  const danoI=Math.round(a.dano*(zona?zona.m:1)*(zona&&PESADAS.includes(a.n)?1.25:1));
+  if(alvo&&tipo==='i')numeroDano(alvo.m.position,danoI*a.balas,zona||ZONAS.peito);
   for(let k=0;k<a.balas;k++){
     let b;
     if(alvo&&tipo==='r')b=new V3(ARENA.x+reiM.position.x+(Math.random()-.5),4,ARENA.z+reiM.position.z);
-    else if(alvo)b=(tipo==='i'?alvo.m.position:alvo.g.position).clone().add(new V3((Math.random()-.5)*(a.balas>1?1.4:.2),1.4,(Math.random()-.5)*(a.balas>1?1.4:.2)));
+    else if(alvo)b=(tipo==='i'?alvo.m.position:alvo.g.position).clone().add(new V3((Math.random()-.5)*(a.balas>1?1.4:.2),zona?zona.y:1.4,(Math.random()-.5)*(a.balas>1?1.4:.2)));
     else{const s=a.balas>1?.3:.02,dx=fx+(Math.random()-.5)*s,dz=fz+(Math.random()-.5)*s;b=new V3(p.x+dx*a.alc,boca.y-Math.sin(pitch-.3)*a.alc*.5,p.z+dz*a.alc)}
     tiro(boca,b,a.cor);if(!k&&!subsolo)mandarBala(boca,b,a.cor);
     if(!k){const o=new THREE.Group();cil(o,0xd9a514,.08,.24,.08,0,0,0);o.position.copy(boca);const v=new V3(-fz*3,3,fx*3);efeito(o,.6,(e,dt)=>{v.y-=18*dt;e.o.position.addScaledVector(v,dt);e.o.rotation.x+=dt*14})}
     if(alvo&&tipo==='r')ferirRei(a.dano);
-    else if(alvo){if(tipo==='i'){ferir(alvo,a.dano);if(a.area){faisca(b,a.cor,18,.5);inimigos.slice().forEach(o=>{if(o!==alvo&&o.m.position.distanceTo(b)<a.area)ferir(o,a.dano*.6)})}}else{alvo.v-=a.dano*.7;if(alvo.v<=0)explodir(alvo)}}
+    else if(alvo){if(tipo==='i'){ferir(alvo,danoI);if(a.area){faisca(b,a.cor,18,.5);inimigos.slice().forEach(o=>{if(o!==alvo&&o.m.position.distanceTo(b)<a.area)ferir(o,a.dano*.6)})}}else{alvo.v-=a.dano*.7;if(alvo.v<=0)explodir(alvo)}}
   }
   if(!municao[arma]&&reserva[arma]>0){recarregando=1.4;som(200,.2,'triangle',.1)}
   rotulo();
@@ -1323,7 +1339,9 @@ function passo(dt,t){
     const u=eu.userData;u.corpo.position.set(0,0,0);u.corpo.rotation.x=aberto?0:1.2;
     u.bracos.forEach((b,i)=>b.rotation.set(0,0,(i?1:-1)*(aberto?2.6:1.7)));u.pernas.forEach((q,i)=>q.rotation.x=Math.sin(t*4+i*3)*.25);
     $('aviso').textContent=aberto?'Paraquedas aberto!':'Caindo…';
-    if(p.y<=chao(p.x,p.z)){fase='chao';tempo=0;p.y=alt=chao(p.x,p.z);paraq.visible=false;lona.scale.setScalar(.01);faisca(p,0xd9c9a0,14,.4);som(90,.25,'triangle',.3)}
+    if(p.y<=chao(p.x,p.z)){fase='chao';tempo=0;p.y=alt=chao(p.x,p.z);paraq.visible=false;lona.scale.setScalar(.01);faisca(p,0xd9c9a0,14,.4);som(90,.25,'triangle',.3);
+      for(const i of[14,2,0]){if(cabe(i)&&!tenho.includes(i)){tenho.push(i);municao[i]=armas[i].pente;reserva[i]=armas[i].pente*4}}
+      usarArma(tenho.includes(14)?14:tenho[tenho.length-1]);recado='🎒 AK, escopeta e pistola!';tRecado=3}
   }else{
     tempo+=dt;aviao.position.z-=22*dt;
     if(dirigindo){
@@ -1417,7 +1435,7 @@ function passo(dt,t){
       }
       if(ve&&d<32&&e.t<=0&&tempo>5){e.t=.9+Math.random()*1.1;atira(32,.36,6)}
     });
-    if(tempo>10&&!subsolo)raio=Math.max(16,raio-.8*dt);
+    if(tempo>10&&!subsolo)raio=Math.max(16,raio-1.1*dt);
     const fora=!subsolo&&Math.hypot(p.x,p.z)>raio;if(fora)vida-=6*dt;
     $('aviso').textContent=fora?'Volte para dentro do círculo!':some?'🌿 Você está escondido':'';
     if(!subsolo){assustar(dt);bichos(dt)}else $('aviso').textContent=rei?`${rei.nome} ${Math.ceil(rei.v/rei.max*100)}%`:'';
@@ -1437,7 +1455,7 @@ function passo(dt,t){
   const rot=espera>0?Math.ceil(espera)+'s':save.pers===2?'🔥 Lava':save.pers===4?'⚽ Bola':'🧱 Bloco';if(bp.textContent!==rot)bp.textContent=rot;
   const b2=$('bPoder2');b2.style.display=save.pers===4&&fase==='chao'&&!dirigindo?'block':'none';const rot2=espera2>0?Math.ceil(espera2)+'s':'🦵 Chutão';if(b2.textContent!==rot2)b2.textContent=rot2;
   $('mapa').style.visibility=subsolo?'hidden':'';
-  const aqui=LUGARES.find(L=>Math.hypot(p.x-L.x,p.z-L.z)<45);if(aqui&&aqui!==ultimoLugar&&!subsolo){recado='📍 '+aqui.n;tRecado=2.5}ultimoLugar=aqui;
+  const aqui=LUGARES.find(L=>Math.hypot(p.x-L.x,p.z-L.z)<90);if(aqui&&aqui!==ultimoLugar&&!subsolo){recado='📍 '+aqui.n;tRecado=2.5}ultimoLugar=aqui;
   const b=$('bAcao');b.style.display=botao?'block':'none';if(botao&&b.textContent!==botao)b.textContent=botao;
   carros.forEach(c=>{c.g.visible=c===dirigindo||Math.hypot(c.g.position.x-eu.position.x,c.g.position.z-eu.position.z)<120;if(c===dirigindo&&c.morto)return;const q=c.g.position,a=c.g.rotation.y,sx=Math.sin(a)*1.5,sz=Math.cos(a)*1.5,f=chao(q.x+sx,q.z+sz),tr=chao(q.x-sx,q.z-sz),d=chao(q.x+sz*.77,q.z-sx*.77),es=chao(q.x-sz*.77,q.z+sx*.77);q.y=(f+tr+d+es)/4;c.g.rotation.x=Math.atan2(tr-f,3);c.g.rotation.z=Math.atan2(d-es,2.3)});
   if((tRecado-=dt)>0)$('aviso').textContent=recado;
@@ -1661,7 +1679,7 @@ function quadro(ms){
   {const atuais=efeitos;efeitos=[];const vivos=atuais.filter(e=>{e.t-=dt;if(e.f)e.f(e,dt);if(e.t>0)return true;cena.remove(e.o);return false});efeitos=vivos.concat(efeitos)}
   if(jogando){cam.clearViewOffset();eu.userData.arma.visible=true;passo(dt,t)}
   fogos(dt);if(ms-ultimoSeg>500){ultimoSeg=ms;relogio()}
-  zona.visible=jogando&&!subsolo;aviao.visible=jogando&&aviao.position.z>-420;helices.forEach(h=>h.rotation.z+=dt*30);
+  zona.visible=jogando&&!subsolo;aviao.visible=jogando&&aviao.position.z>-R-60;helices.forEach(h=>h.rotation.z+=dt*30);
   if(jogando){
     zona.scale.set(raio,1,raio);mapa();
     const p=eu.position,fx=-Math.sin(yaw),fz=-Math.cos(yaw);
@@ -1740,7 +1758,7 @@ function receber(c){
     }
     const g=rede.gente.get(c.peer);if(!g||g.c!==c)return;
     if(d.t==='eu'){g.est=d;g.visto=Date.now()}
-    else if(d.t==='npc'&&jogando){const e=inimigos.find(i=>i.id===d.id);if(e){const a=abates;ferir(e,Math.min(300,+d.n||0));abates=a}}
+    else if(d.t==='npc'&&jogando){const e=inimigos.find(i=>i.id===d.id);if(e){const a=abates;ferir(e,Math.min(1000,+d.n||0));abates=a}}
     else if(d.t==='bala'){verBala(d);avisar(d,c.peer)}
   });
   c.on('close',()=>{const g=rede.gente.get(c.peer);if(g&&g.c===c){tirar(c.peer);avisarTime();diz(g.nome+' saiu do time.')}});
@@ -1843,7 +1861,7 @@ $('addAmigo').onclick=()=>{const c=limpo($('aCod').value),n=$('aNome').value.tri
 addEventListener('pagehide',()=>{if(rede.peer)rede.peer.destroy()});
 pintarTime();
 
-window.teste=()=>({conta(){const n={};cena.children.forEach(o=>{if(!o.visible)return;let k=0;o.traverse(q=>{if(q.isMesh||q.isSprite)k++});const t=o.type+':'+o.children.length;n[t]=(n[t]||0)+k});return Object.entries(n).sort((a,b)=>b[1]-a[1]).slice(0,12)},rede:()=>({dono:!!rede.dono,gente:[...rede.gente.values()].map(g=>[g.nome,g.est&&[g.est.x,g.est.z,g.est.jogo],g.m&&g.m.visible])}),npcs:()=>inimigos.slice(0,28).map(e=>[e.id,Math.round(e.m.position.x),Math.round(e.m.position.z),e.v]),bater(id,n){const e=inimigos.find(i=>i.id===id);e&&ferir(e,n)},bichos(){horaDoutor=0;horaJacare=0},jaca:()=>{const e=inimigos.find(i=>i.bicho);return e&&e.v},fab(){eu.position.set(ALF.x,chao(ALF.x,ALF.z+4),ALF.z+4);alt=eu.position.y},zerar(){inimigos.slice().forEach(e=>ferir(e,9999))},ef:()=>efeitos.length,enche(){tenho=[8,3];usarArma(3)},caixa:()=>caixa&&[caixa.g.position.x,caixa.g.position.z],x:eu.position.x,y:eu.position.y,z:eu.position.z,yaw,fase,vida,dirigindo:!!dirigindo,inimigos:inimigos.length,carro:carros[0]&&carros[0].g.position,ir(x,z){eu.position.set(x,chao(x,z),z);alt=eu.position.y},susto(){monstroVem=true;hora=0},alc(){eu.position.set(ALC.x,chao(ALC.x,ALC.z+1),ALC.z+1);alt=eu.position.y},mata(){ferirRei(9999)},rei:()=>rei&&rei.v,chefe(){const b=inimigos.find(e=>e.boss);if(b)ferir(b,999)},calls:()=>rd.info.render.calls});
+window.teste=()=>({alt(id){const q=inimigos.find(i=>i.id===id).m.position,d=cam.getWorldDirection(new V3()),h=Math.hypot(d.x,d.z),t=((q.x-cam.position.x)*d.x+(q.z-cam.position.z)*d.z)/(h*h);return[+(cam.position.y+d.y*t-q.y).toFixed(2),+(cam.position.y-eu.position.y).toFixed(2),+d.y.toFixed(3),yaw]},mira(){const m=inimigos.find(e=>e.salta===undefined&&!e.bicho);const x=m.m.position;return{id:m.id,x:x.x,y:x.y,z:x.z}},arm:()=>tenho.map(i=>armas[i].n),fixar(id,x,z){const e=inimigos.find(i=>i.id===id);e.m.position.set(x,chao(x,z),z);e.preso=99;e.v=200;e.m.visible=true},vidaDe:id=>{const e=inimigos.find(i=>i.id===id);return e?e.v:0},olhar(v){pitch=v},conta(){const n={};cena.children.forEach(o=>{if(!o.visible)return;let k=0;o.traverse(q=>{if(q.isMesh||q.isSprite)k++});const t=o.type+':'+o.children.length;n[t]=(n[t]||0)+k});return Object.entries(n).sort((a,b)=>b[1]-a[1]).slice(0,12)},rede:()=>({dono:!!rede.dono,gente:[...rede.gente.values()].map(g=>[g.nome,g.est&&[g.est.x,g.est.z,g.est.jogo],g.m&&g.m.visible])}),npcs:()=>inimigos.slice(0,28).map(e=>[e.id,Math.round(e.m.position.x),Math.round(e.m.position.z),e.v]),bater(id,n){const e=inimigos.find(i=>i.id===id);e&&ferir(e,n)},bichos(){horaDoutor=0;horaJacare=0},jaca:()=>{const e=inimigos.find(i=>i.bicho);return e&&e.v},fab(){eu.position.set(ALF.x,chao(ALF.x,ALF.z+4),ALF.z+4);alt=eu.position.y},zerar(){inimigos.slice().forEach(e=>ferir(e,9999))},ef:()=>efeitos.length,enche(){tenho=[8,3];usarArma(3)},caixa:()=>caixa&&[caixa.g.position.x,caixa.g.position.z],x:eu.position.x,y:eu.position.y,z:eu.position.z,yaw,fase,vida,dirigindo:!!dirigindo,inimigos:inimigos.length,carro:carros[0]&&carros[0].g.position,ir(x,z){eu.position.set(x,chao(x,z),z);alt=eu.position.y},susto(){monstroVem=true;hora=0},alc(){eu.position.set(ALC.x,chao(ALC.x,ALC.z+1),ALC.z+1);alt=eu.position.y},mata(){ferirRei(9999)},rei:()=>rei&&rei.v,chefe(){const b=inimigos.find(e=>e.boss);if(b)ferir(b,999)},calls:()=>rd.info.render.calls});
 }
 /* tela deitada: no primeiro toque entra em tela cheia e trava deitado */
 addEventListener('click',()=>{const d=document.documentElement;if(!d.requestFullscreen||!screen.orientation||!screen.orientation.lock)return;
