@@ -41,6 +41,8 @@ button{border:0;border-radius:14px;font:800 15px system-ui,sans-serif;color:#162
   <button id="bLoja" style="position:absolute;top:58px;left:12px;background:#a855f7;color:#fff">🛒 Loja</button>
   <div id="carteira" style="position:absolute;top:58px;right:12px;font-weight:800;font-size:14px;background:#0b1626cc;border-radius:20px;padding:5px 6px 5px 12px"><span id="cMoedas"></span> &nbsp;<span id="cDia"></span> <button id="bTroca" style="padding:0 8px;background:#ffd35c">＋</button></div>
   <button id="bNome" style="position:absolute;top:100px;right:12px;font-size:13px">🚩 Nome</button>
+  <button id="bVoz" style="position:absolute;top:144px;right:12px;font-size:13px">🎤 Fala</button>
+  <div id="caixaVoz" style="display:none;position:absolute;top:10px;left:0;right:0;margin:auto;width:320px;background:#0b1626f2;border-radius:16px;padding:12px;z-index:5"><div style="font-weight:800;font-size:14px">Fala do Nenei</div><div id="sVoz" style="font-size:12px;margin:8px 0"></div><button id="gVoz" style="background:#ff6b6b;color:#fff">🔴 Gravar</button> <button id="oVoz">▶️ Ouvir</button> <button id="aVoz">🗑️ Apagar</button><br><button id="xVoz" style="margin-top:8px;background:#4ade80">Pronto</button></div>
   <div id="caixaNome" style="display:none;position:absolute;top:10px;left:0;right:0;margin:auto;width:290px;background:#0b1626f2;border-radius:16px;padding:12px;z-index:5"><div style="font-weight:800;font-size:13px;margin-bottom:8px">Nome na bandeira</div><input id="iNome" maxlength="12" autocomplete="off" style="width:100%;font-size:18px;font-weight:800;border-radius:10px;border:0;padding:8px;text-align:center;user-select:text;-webkit-user-select:text;touch-action:auto"><button id="okNome" style="margin-top:8px;background:#4ade80">Salvar</button></div>
   <div id="relogio" style="position:absolute;top:104px;left:12px;font-size:12px;font-weight:800;color:#ffd35c;text-shadow:0 1px 3px #000"></div>
   <div id="toque" style="position:absolute;top:14px;left:0;right:0;margin:auto;width:max-content;font-size:12px;font-weight:800;text-shadow:0 1px 4px #000;pointer-events:none;max-width:40vw;text-align:center">Toque no personagem 👆</div>
@@ -72,6 +74,7 @@ button{border:0;border-radius:14px;font:800 15px system-ui,sans-serif;color:#162
   <button id="bAgachar" class="r" style="right:92px;bottom:22px">Agachar</button>
   <button id="bDeitar" class="r" style="right:14px;bottom:10px">Deitar</button>
   <button id="bPoder" class="r" style="right:96px;bottom:184px;display:none;background:#c45cff;color:#fff"></button>
+  <button id="bPoder2" class="r" style="right:170px;bottom:184px;display:none;background:#ff7a1a;color:#fff"></button>
   <button id="bParede" class="r" style="right:170px;bottom:56px;background:#c08a52;color:#fff">🪵 Parede</button>
   <button id="bPular" class="r" style="right:22px;bottom:184px">Pular</button>
   <button id="bArma" style="position:absolute;left:10px;bottom:14px;max-width:46vw"></button>
@@ -673,7 +676,18 @@ function baterParede(w,n){
 }
 
 /* poder do personagem */
-let espera=0;
+let espera=0,espera2=0;
+function chutao(){
+  if(!jogando||fase!=='chao'||dirigindo||espera2>0||save.pers!==4)return;
+  espera2=15;const p=eu.position,fx=-Math.sin(yaw),fz=-Math.cos(yaw),ini=p.clone(),alvos=new Set();eu.rotation.y=Math.atan2(fx,fz);
+  const g=new THREE.Group();bola(g,0xffffff,2.2,2.2,2.2,0,0,0);for(const[a,b,c]of[[0,1,.28],[.92,0,.55],[-.92,-.1,.5],[0,-.92,.42],[.28,.14,-1.07],[0,0,1.07]])bola(g,0x15151a,.6,.6,.6,a,b,c);
+  g.position.set(ini.x,ini.y+1.1,ini.z);som(160,.3,'square',.35);
+  efeito(g,1.4,(e,dt)=>{
+    const k=(e.max-e.t)*26+1.5,x=ini.x+fx*k,z=ini.z+fz*k;e.o.position.set(x,(subsolo?ini.y:chao(x,z))+1.1+Math.abs(Math.sin(k*.5))*.8,z);e.o.rotation.x+=dt*11;e.o.rotation.y=Math.atan2(fx,fz);
+    if(!subsolo)inimigos.slice().forEach(i=>{if(!i.boss&&i.salta===undefined&&!alvos.has(i)&&Math.hypot(i.m.position.x-x,i.m.position.z-z)<2.6){alvos.add(i);faisca(i.m.position.clone().add(new V3(0,1.4,0)),0xff7a1a,8,.25);ferir(i,40)}});
+    else if(rei&&!alvos.has(rei)&&Math.hypot(ARENA.x+reiM.position.x-x,ARENA.z+reiM.position.z-z)<4){alvos.add(rei);ferirRei(40)}
+  });
+}
 function poder(){
   if(!jogando||fase!=='chao'||dirigindo||espera>0||!personagens[save.pers].poder)return;
   const p=eu.position,fx=-Math.sin(yaw),fz=-Math.cos(yaw),lava=save.pers===2;
@@ -703,6 +717,18 @@ function poder(){
 
 /* habilidade do Nenei */
 function falar(texto){try{const f=new SpeechSynthesisUtterance(texto);f.lang='pt-BR';f.pitch=1.5;f.rate=1.05;speechSynthesis.cancel();speechSynthesis.speak(f)}catch(e){}}
+function tocarVoz(){try{new Audio(save.voz).play().catch(()=>{})}catch(e){}}
+let gravador=null,fimGravar=0;
+async function gravar(){
+  if(gravador){gravador.stop();return}
+  try{
+    const mic=await navigator.mediaDevices.getUserMedia({audio:true}),partes=[];gravador=new MediaRecorder(mic,{audioBitsPerSecond:32000});
+    gravador.ondataavailable=e=>partes.push(e.data);
+    gravador.onstop=()=>{clearTimeout(fimGravar);mic.getTracks().forEach(t=>t.stop());const tipo=gravador.mimeType;gravador=null;$('gVoz').textContent='🔴 Gravar';
+      const r=new FileReader();r.onload=()=>{save.voz=r.result;guardar();$('sVoz').textContent='Pronto! Sua fala foi salva.'};r.readAsDataURL(new Blob(partes,{type:tipo}))};
+    gravador.start();$('gVoz').textContent='⏹️ Parar';$('sVoz').textContent='Gravando... fale agora (até 6 segundos)';fimGravar=setTimeout(()=>gravador&&gravador.stop(),6000);
+  }catch(e){gravador=null;$('sVoz').textContent='Não consegui usar o microfone. Toque em Permitir.'}
+}
 function balaoDe(texto){
   const c=document.createElement('canvas');c.width=640;c.height=200;const x=c.getContext('2d');
   x.fillStyle='#fff';x.strokeStyle='#111';x.lineWidth=10;x.beginPath();x.moveTo(30,10);x.lineTo(610,10);x.quadraticCurveTo(632,12,630,40);x.lineTo(630,140);x.quadraticCurveTo(630,162,606,162);x.lineTo(350,162);x.lineTo(320,195);x.lineTo(290,162);x.lineTo(34,162);x.quadraticCurveTo(10,162,10,138);x.lineTo(10,34);x.quadraticCurveTo(10,10,30,10);x.fill();x.stroke();
@@ -723,7 +749,7 @@ function bolaNaBoneca(){
   efeito(g,4,(e,dt)=>{
     const t=e.max-e.t;
     if(!bateu){const k=Math.min(1,t/.9);bolaF.position.y=alvo.y+10*(1-k*k);bolaF.rotation.x+=dt*9;
-      if(k>=1){bateu=true;som(120,.3,'square',.35);faisca(alvo,0xffd35c,16,.3);balao=balaoDe(['Por que jogou a bola?','Arrogante!']);g.add(balao);falar('Por que jogou a bola? Arrogante!');
+      if(k>=1){bateu=true;som(120,.3,'square',.35);faisca(alvo,0xffd35c,16,.3);balao=balaoDe(['Por que jogou a bola?','Arrogante!']);g.add(balao);if(save.voz)tocarVoz();else falar('Por que jogou a bola? Arrogante!');
         if(subsolo){if(rei)ferirRei(30)}else inimigos.slice().forEach(i=>{if(perto(i)){i.preso=2.6;ferir(i,30)}})}}
     else{const k=t-.9;cab.rotation.z=Math.sin(k*16)*.6*Math.max(0,1-k/1.6);bolaF.position.set(alvo.x+fx*k*4,Math.max(p.y+.4,alvo.y+Math.sin(Math.min(k*2.6,Math.PI))*2.4-Math.max(0,k-.5)*4),alvo.z+fz*k*4);bolaF.rotation.x+=dt*9}
     if(balao)balao.position.set(p.x,p.y+4.4,p.z);
@@ -881,7 +907,7 @@ const rotulo=()=>$('bArma').textContent=armas[arma].picareta?'⛏️ Picareta':`
 function marcar(){$('bCorrer').classList.toggle('on',correndo);$('bAgachar').classList.toggle('on',postura===1);$('bDeitar').classList.toggle('on',postura===2)}
 
 function limpar(){
-  sairCaverna();limparLava();feitas.slice().forEach(tirarParede);reiMorto=false;alcAberto=false;tampa.rotation.x=0;espera=0;
+  sairCaverna();limparLava();feitas.slice().forEach(tirarParede);reiMorto=false;alcAberto=false;tampa.rotation.x=0;espera=0;espera2=0;
   inimigos.forEach(e=>cena.remove(e.m));itens.forEach(i=>cena.remove(i.g));carros.forEach(c=>cena.remove(c.g));efeitos.forEach(e=>cena.remove(e.o));
   fincadas.forEach(c=>cena.remove(c));fincadas=[];intro=0;inimigos=[];itens=[];carros=[];efeitos=[];dirigindo=null;if(caixa){cena.remove(caixa.g);caixa=null}colete=0;vestirColete(false);fecharPainel();horaCaixa=30+Math.random()*35;eu.visible=true;monstro.visible=false;$('susto').style.display='none';$('roda').style.display='none';parar();
 }
@@ -994,7 +1020,7 @@ function loja(){
   confirma=null;armaVista=null;$('aviso2').textContent='';
   carteira();
   $('cofre').style.display=painel==='cofre'||painel==='portal'?'block':'none';
-  for(const id of['bLoja','bEvento','bCofre','toque','bJogar','carteira','relogio','bNome'])$(id).style.visibility=painel==='cofre'||painel==='portal'?'hidden':'';
+  for(const id of['bLoja','bEvento','bCofre','toque','bJogar','carteira','relogio','bNome','bVoz'])$(id).style.visibility=painel==='cofre'||painel==='portal'?'hidden':'';
   $('loja').style.display=painel&&painel!=='cofre'&&painel!=='portal'?'block':'none';
   $('abas').style.display=painel==='loja'?'flex':'none';
   $('ponto').style.display=save.visto||!noEvento()?'none':'block';
@@ -1024,6 +1050,11 @@ $('bCofre').onclick=()=>{catCofre='pers';abrir('cofre')};
 $('bLoja').onclick=()=>{catCofre='pp';abrir('portal')};
 $('bVoltar').onclick=()=>abrir(painel);
 $('bTroca').onclick=()=>abrir('troca');
+$('bVoz').onclick=()=>{$('caixaNome').style.display='none';$('sVoz').textContent=save.voz?'Você já gravou uma fala.':'Toque em Gravar e fale do seu jeito.';$('caixaVoz').style.display='block'};
+$('gVoz').onclick=gravar;
+$('oVoz').onclick=()=>{if(save.voz)tocarVoz();else $('sVoz').textContent='Ainda não tem fala gravada.'};
+$('aVoz').onclick=()=>{delete save.voz;guardar();$('sVoz').textContent='Apagado. Volta a voz do jogo.'};
+$('xVoz').onclick=()=>{if(gravador)gravador.stop();$('caixaVoz').style.display='none'};
 $('bNome').onclick=()=>{$('iNome').value=save.nomeBandeira||'';$('caixaNome').style.display='block';$('iNome').focus()};
 $('okNome').onclick=()=>{save.nomeBandeira=$('iNome').value.trim().slice(0,12);guardar();nomear();$('iNome').blur();$('caixaNome').style.display='none';fazer('caveira')};
 $('bEvento').onclick=()=>{save.visto=true;guardar();abrir('evento')};
@@ -1031,7 +1062,7 @@ $('abaC').onclick=()=>{aba='c';vestir(save.camisa,save.calca);loja()};
 $('abaS').onclick=()=>{aba='s';vestir(save.camisa,save.calca);loja()};
 $('abaP').onclick=()=>{aba='p';vestir(save.camisa,save.calca);loja()};
 let contando=null;
-function partir(){$('caixaNome').style.display='none';previa=false;painel='';parar();loja();vestir(save.camisa,save.calca);cena.add(eu);$('msg').textContent='';comecar()}
+function partir(){$('caixaNome').style.display='none';$('caixaVoz').style.display='none';if(gravador)gravador.stop();previa=false;painel='';parar();loja();vestir(save.camisa,save.calca);cena.add(eu);$('msg').textContent='';comecar()}
 $('bJogar').onclick=()=>{
   $('roda').style.display='none';
   const fimConta=()=>{clearInterval(contando);contando=null;$('conta').textContent='';$('bJogar').textContent='Jogar'};
@@ -1097,6 +1128,7 @@ toque('bAgachar',()=>{postura=postura===1?0:1;correndo=false;marcar()});
 toque('bDeitar',()=>{postura=postura===2?0:2;correndo=false;marcar()});
 toque('bPular',()=>{if(fase==='chao'&&!dirigindo&&eu.position.y<=chao(eu.position.x,eu.position.z)+.05){postura=0;marcar();vy=9;alt=eu.position.y+.06}});
 toque('bPoder',poder);
+toque('bPoder2',chutao);
 toque('bMira',()=>{mirando=!mirando});
 toque('bParede',construir);
 toque('bArma',()=>{usarArma(tenho[(tenho.indexOf(arma)+1)%tenho.length])});
@@ -1284,10 +1316,11 @@ function passo(dt,t){
       if(d<1.4)entrarCaverna();
     }
     if(alcAberto)tampa.rotation.x=Math.max(-2,tampa.rotation.x-dt*3);
-    espera-=dt;
+    espera-=dt;espera2-=dt;
   }
   const bp=$('bPoder');bp.style.display=personagens[save.pers].poder&&fase==='chao'&&!dirigindo?'block':'none';
   const rot=espera>0?Math.ceil(espera)+'s':save.pers===2?'🔥 Lava':save.pers===4?'⚽ Bola':'🧱 Bloco';if(bp.textContent!==rot)bp.textContent=rot;
+  const b2=$('bPoder2');b2.style.display=save.pers===4&&fase==='chao'&&!dirigindo?'block':'none';const rot2=espera2>0?Math.ceil(espera2)+'s':'🦵 Chutão';if(b2.textContent!==rot2)b2.textContent=rot2;
   $('mapa').style.visibility=subsolo?'hidden':'';
   const b=$('bAcao');b.style.display=botao?'block':'none';if(botao&&b.textContent!==botao)b.textContent=botao;
   carros.forEach(c=>{if(c===dirigindo&&c.morto)return;const q=c.g.position,a=c.g.rotation.y,sx=Math.sin(a)*1.5,sz=Math.cos(a)*1.5,f=chao(q.x+sx,q.z+sz),tr=chao(q.x-sx,q.z-sz),d=chao(q.x+sz*.77,q.z-sx*.77),es=chao(q.x-sz*.77,q.z+sx*.77);q.y=(f+tr+d+es)/4;c.g.rotation.x=Math.atan2(tr-f,3);c.g.rotation.z=Math.atan2(d-es,2.3)});
