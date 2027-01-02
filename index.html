@@ -1351,13 +1351,13 @@ function sairCabine(){if(!cabine||!cabine.parent)return;cena.remove(cabine);pain
 function passoCabine(dt){
   tempo+=dt;const falta=Math.max(0,Math.ceil(10-tempo));
   if(falta!==contaCab){contaCab=falta;som(falta?520:900,falta?.15:.5,'square',.2)}
-  painelConta.innerHTML='<div style="font-size:16px">✈️ Preparar para o salto!</div><div style="font-size:72px;line-height:1;color:'+(falta<=3?'#ff5a4a':'#ffd35c')+'">'+(falta||'JÁ!')+'</div>';
+  painelConta.innerHTML='<div style="font-size:16px">✈️ Avião decolando!</div><div style="font-size:72px;line-height:1;color:'+(falta<=3?'#ff5a4a':'#ffd35c')+'">'+(falta||'JÁ!')+'</div>';
   $('aviso').textContent='';$('bAcao').style.display='none';
   nuvensCab.forEach(n=>{n.position.z+=dt*14;if(n.position.z>45)n.position.z-=90});
   andar(eu,0,0);
   if(tempo>=10){
-    const dx=eu.position.x-CAB.x;sairCabine();fase='queda';tempo=0;vy=0;
-    aviao.position.set(0,75,R-20);aviao.rotation.y=Math.PI;aviao.visible=true;eu.position.set(dx*2,75,R-22);eu.visible=true;som(140,1,'sawtooth',.25)}
+    const dx=eu.position.x-CAB.x;sairCabine();fase='aviao';tempo=0;vy=0;
+    aviao.position.set(0,75,R-20);aviao.rotation.y=Math.PI;aviao.visible=true;eu.position.set(0,75,R-20);eu.visible=false;som(140,1,'sawtooth',.25)}
 }
 function comecar(){
   limpar();eu.userData.corpo.rotation.z=0;eu.userData.pernas.forEach(q=>{q.rotation.set(0,0,0);q.userData.canela.rotation.x=0});eu.userData.corpo.rotation.set(0,0,0);
@@ -1653,10 +1653,9 @@ function passo(dt,t){
     if(q.y<=chao(q.x,q.z)){q.y=chao(q.x,q.z);e.m.remove(e.pq);e.m.userData.sombra.visible=true;andar(e.m,0,0);delete e.salta}});
   if(emote&&jogando&&(move||atirando||fase!=='chao'||dirigindo))parar();
   if(fase==='aviao'){
-    tempo+=dt;const z=R-20-tempo*45;aviao.position.set(0,75,z);aviao.rotation.y=Math.PI;p.set(0,75,z);
+    tempo+=dt;const A=R-20,z=A*Math.cos(tempo*32/A);aviao.position.set(0,75,z);aviao.rotation.y=Math.sin(tempo*32/A)>=0?Math.PI:0;p.set(0,75,z);
     botao='🪂 Pular do avião';acao=()=>{fase='queda';tempo=0;eu.visible=true;vy=0};
-    if(tempo>8)acao();
-    $('aviso').textContent='Toque para saltar';
+    $('aviso').textContent='Pule quando quiser!';
   }else if(fase==='queda'){
     aviao.position.z-=22*dt;
     const solo=chao(p.x,p.z),aberto=p.y-solo<38;
@@ -1765,7 +1764,7 @@ function passo(dt,t){
       }
       if(ve&&d<32&&e.t<=0&&tempo>5){e.t=.9+Math.random()*1.1;atira(32,.36,6)}
     });
-    if(tempo>10&&!subsolo&&!lutando())raio=Math.max(16,raio-1.1*dt);
+    if(tempo>10&&fase!=='aviao'&&!subsolo&&!lutando())raio=Math.max(16,raio-1.1*dt);
     const fora=!subsolo&&!lutando()&&Math.hypot(p.x,p.z)>raio;if(fora)vida-=6*dt;
     $('aviso').textContent=masc.modo==='luta'&&masc.e?`🎭 Mascarado ${Math.ceil(masc.e.v/80)}%`:fora?'Volte para dentro do círculo!':some?'🌿 Você está escondido':'';
     if(!subsolo){assustar(dt);bichos(dt)}else $('aviso').textContent=rei?`${rei.nome} ${Math.ceil(rei.v/rei.max*100)}%`:'';
